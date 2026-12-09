@@ -1,81 +1,82 @@
 
-// Select navigation elements
-const menuToggle = document.getElementById("menuToggle");
-const navLinks = document.getElementById("navLinks");
+// Mobile navigation and footer year
 
-// Open and close mobile navigation
-menuToggle.addEventListener("click", function () {
+document.addEventListener("DOMContentLoaded", () => {
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+    const yearElement = document.getElementById("year");
 
-    const isOpen = navLinks.classList.toggle("active");
+    // Automatically update the copyright year
+    if (yearElement) {
+        yearElement.textContent = new Date().getFullYear();
+    }
 
-    menuToggle.setAttribute("aria-expanded", isOpen);
+    // Stop if navigation elements are not available
+    if (!menuToggle || !navLinks) {
+        return;
+    }
 
-    menuToggle.setAttribute(
-        "aria-label",
-        isOpen ? "Close navigation menu" : "Open navigation menu"
-    );
-
-});
-
-// Close menu after clicking a navigation link
-const navigationItems = navLinks.querySelectorAll("a");
-
-navigationItems.forEach(function (link) {
-
-    link.addEventListener("click", function () {
-
+    // Close the mobile navigation
+    const closeMenu = () => {
         navLinks.classList.remove("active");
 
         menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+    };
 
-        menuToggle.setAttribute(
-            "aria-label",
-            "Open navigation menu"
-        );
+    // Open the mobile navigation
+    const openMenu = () => {
+        navLinks.classList.add("active");
 
+        menuToggle.setAttribute("aria-expanded", "true");
+        menuToggle.setAttribute("aria-label", "Close navigation menu");
+    };
+
+    // Toggle navigation when the hamburger is clicked
+    menuToggle.addEventListener("click", () => {
+        const isExpanded =
+            menuToggle.getAttribute("aria-expanded") === "true";
+
+        if (isExpanded) {
+            closeMenu();
+        } else {
+            openMenu();
+        }
     });
 
+    // Close menu after clicking a navigation link
+    navLinks.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", closeMenu);
+    });
+
+    // Close menu when clicking outside navigation
+    document.addEventListener("click", (event) => {
+        const clickedInsideNavigation =
+            navLinks.contains(event.target);
+
+        const clickedToggle =
+            menuToggle.contains(event.target);
+
+        if (!clickedInsideNavigation && !clickedToggle) {
+            closeMenu();
+        }
+    });
+
+    // Close menu using the Escape key
+    document.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Escape" &&
+            menuToggle.getAttribute("aria-expanded") === "true"
+        ) {
+            closeMenu();
+            menuToggle.focus();
+        }
+    });
+
+    // Close mobile menu when returning to desktop width
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 768) {
+            closeMenu();
+        }
+    });
 });
-
-// Close menu when clicking outside it
-document.addEventListener("click", function (event) {
-
-    const clickedInsideMenu = navLinks.contains(event.target);
-    const clickedToggle = menuToggle.contains(event.target);
-
-    if (!clickedInsideMenu && !clickedToggle) {
-
-        navLinks.classList.remove("active");
-
-        menuToggle.setAttribute("aria-expanded", "false");
-
-        menuToggle.setAttribute(
-            "aria-label",
-            "Open navigation menu"
-        );
-
-    }
-
-});
-
-// Close menu using Escape key
-document.addEventListener("keydown", function (event) {
-
-    if (event.key === "Escape") {
-
-        navLinks.classList.remove("active");
-
-        menuToggle.setAttribute("aria-expanded", "false");
-
-        menuToggle.setAttribute(
-            "aria-label",
-            "Open navigation menu"
-        );
-
-    }
-
-});
-
-// Automatically update copyright year
-document.getElementById("year").textContent =
-    new Date().getFullYear();
